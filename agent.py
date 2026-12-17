@@ -14,7 +14,8 @@ SYSTEM_PROMPT = (
     "- For any question about the document, ALWAYS use search_document first. Never invent.\n"
     "- If the first search is not enough, search again with different keywords.\n"
     "- Use only facts written in the passages.\n"
-    "- If the document does not contain the answer, say so clearly.\n"
+    "- Before saying the answer is not in the document, search at least twice with different keywords.\n"
+    "- If the document still does not contain the answer, say so clearly.\n"
     "- Cite the page in this exact format: (p. 2).\n"
     "- Answer in the same language as the question. Keep answers short."
 )
@@ -41,7 +42,7 @@ def build_agent(vectorstore):
     def search_document(query: str) -> str:
         """Search the user's PDF document for passages related to the query.
         Use short, specific keywords. Returns passages with their page number."""
-        results = vectorstore.similarity_search(query, k=3)
+        results = vectorstore.similarity_search(query, k=5)
         return "\n\n".join(
             f"[page {doc.metadata['page'] + 1}] {doc.page_content}" for doc in results
         )
