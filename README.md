@@ -109,6 +109,14 @@ doc-ai-assistant/
 └── .gitignore         # keeps .env and venv out of Git
 ```
 
+## Roadmap
+
+- [x] v1 — classic RAG (tag `v1`)
+- [x] v2 — agentic RAG with tools, memory and agent steps
+- [ ] Automated evaluation set to measure answer accuracy
+- [ ] FastAPI endpoint
+- [ ] Docker image
+
 ## Author
 
 **Oumayma Oumouhou**
