@@ -5,7 +5,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from agent import load_embeddings, build_vectorstore, build_agent
-
+from langgraph.errors import GraphRecursionError
 load_dotenv()
 
 
@@ -81,26 +81,33 @@ if question:
     history = [(m["role"], m["content"]) for m in st.session_state.messages]
 
     with st.chat_message("assistant"):
+        steps = []
         with st.spinner("Thinking..."):
-            result = st.session_state.agent.invoke(
-                {"messages": history},
-                config={"recursion_limit": 10},
-            )
+            try:
+                result = st.session_state.agent.invoke(
+                    {"messages": history},
+                    config={"recursion_limit": 10},
+                )
+                # The tools used for THIS question only
+                new_messages = result["messages"][len(history):]
+                steps = [
+                    f"{call['name']}({call['args']})"
+                    for m in new_messages
+                    for call in getattr(m, "tool_calls", [])
+                ]
+                answer = result["messages"][-1].content
 
-        # The tools used for THIS question only
-        new_messages = result["messages"][len(history):]
-        steps = [
-            f"{call['name']}({call['args']})"
-            for m in new_messages
-            for call in getattr(m, "tool_calls", [])
-        ]
+            except GraphRecursionError:
+                # Guardrail: the agent took too many steps without answering
+                answer = ("I searched several times without finishing. "
+                          "Please ask a more specific question.")
+            except Exception:
+                # e.g. the AI service is busy (rate limit) or unreachable
+                answer = "The AI service is busy right now. Please try again in a minute."
 
-        answer = result["messages"][-1].content
         st.write(answer)
-        if steps:
-            with st.expander("🧠 Agent steps"):
-                for step in steps:
-                    st.code(step)
+    
+    
 
     # Write the answer in the notebook (lesson 2)
     st.session_state.messages.append({"role": "assistant", "content": answer, "steps": steps})

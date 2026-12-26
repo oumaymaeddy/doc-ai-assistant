@@ -16,6 +16,7 @@ SYSTEM_PROMPT = (
     "- Use only facts written in the passages.\n"
     "- Before saying the answer is not in the document, search at least twice with different keywords.\n"
     "- If the document still does not contain the answer, say so clearly.\n"
+    "- Never search more than 3 times for one question. Then answer with what you found.\n"
     "- Cite the page in this exact format: (p. 2).\n"
     "- Answer in the same language as the question. Keep answers short."
 )
