@@ -86,7 +86,7 @@ if question:
             try:
                 result = st.session_state.agent.invoke(
                     {"messages": history},
-                    config={"recursion_limit": 10},
+                    config={"recursion_limit": 15},
                 )
                 # The tools used for THIS question only
                 new_messages = result["messages"][len(history):]

@@ -26,6 +26,11 @@ TESTS = [
         "question": "Bonjour !",
         "max_searches": 0,
     },
+    {   # a general question: must answer, not loop
+        "question": "C'est quoi le sujet du document ?",
+        "expect_any": ["CV", "résumé", "curriculum", "Oumayma", "candidat"],
+        "max_searches": 3,
+    },
 ]
 
 MISSING_WORDS = [
@@ -84,7 +89,7 @@ for test in TESTS:
         try:
             result = agent.invoke(
                 {"messages": [("user", test["question"])]},
-                config={"recursion_limit": 10},
+                config={"recursion_limit": 15},
             )
             answer = result["messages"][-1].content
             searches = count_searches(result["messages"])
